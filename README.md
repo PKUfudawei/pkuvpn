@@ -1,95 +1,71 @@
-# pkuvpn
+# 北京大学 VPN 命令行工具
 
-A command-line script to VPN into PKU’s internal network and seamlessly route traffic through proxy tools like Clash.
+**中文** | [English](README.en.md)
 
-## Prerequisites
+使用 OpenConnect 连接北京大学校园网，方便访问校内资源、SSH 和 VS Code Remote - SSH。
 
-Before using the script, ensure you have `openconnect` installed on your system.
+## 安装
 
--   **macOS:**
-    ```bash
-    brew install openconnect
-    ```
--   **Linux (Debian/Ubuntu):**
-    ```bash
-    sudo apt-get update && sudo apt-get install openconnect
-    ```
--   **Linux (Fedora):**
-    ```bash
-    sudo dnf install openconnect
-    ```
--   **Windows:**
-    -   Download and install the official OpenConnect GUI client from [here](https://github.com/openconnect/openconnect-gui/releases).
-    -   Alternatively, you can use `openconnect` via the Windows Subsystem for Linux (WSL) by following the Linux instructions within your WSL distribution.
-
-## Installation & Configuration
-
-1.  **Clone the repository (if you haven't already):**
-    ```bash
-    git clone https://github.com/PKUfudawei/pkuvpn.git
-    cd pkuvpn
-    ```
-2.  **Edit `pkuvpn.sh`:**
-    -   Open the `pkuvpn.sh` script in a text editor.
-    -   Follow the comments within the script to replace placeholder values (like `***`) with your PKU username (student ID) and password.
-
-## First-Time Verification (Important!)
-
-Before using the `pkuvpn.sh` script for the first time, you **must** manually connect once to handle initial verification prompts from the PKU VPN service. Open your terminal and run:
+需要 macOS 或 Linux，以及 OpenConnect：
 
 ```bash
-sudo openconnect --protocol=pulse https://vpn.pku.edu.cn
+# macOS（Homebrew）
+brew install openconnect
+
+# Debian / Ubuntu
+sudo apt update && sudo apt install openconnect
+
+# Fedora
+sudo dnf install openconnect
 ```
 
-Enter your PKU username and password when prompted. Follow any on-screen instructions. Once successfully connected, you can disconnect (usually with `Ctrl+C`) and proceed to use the script.
+下载脚本：
 
-## Usage
+```bash
+git clone https://github.com/PKUfudawei/pkuvpn.git
+cd pkuvpn
+```
 
-1.  **Navigate to the directory:**
-    Make sure you are in the `pkuvpn` directory where the script is located.
-2.  **Run the script:**
-    ```bash
-    ./pkuvpn.sh
-    ```
-    This will initiate the VPN connection and set up the proxy.
-3.  **Stop the proxy:**
-    Press `Ctrl+C` in the terminal where the script is running.
+Windows 用户可使用 [OpenConnect GUI](https://github.com/openconnect/openconnect-gui/releases)。该客户端独立于本脚本；在 WSL 中运行脚本不代表 Windows 应用也会通过 VPN。
 
-## Example Use Case: SSH and VS Code Remote
+## 使用
 
-Once the `pkuvpn.sh` script is running and the VPN connection is active, your machine effectively becomes part of the PKU internal network. This allows you to:
+```bash
+./pkuvpn.sh
+```
 
--   **Connect to internal resources via SSH:** For example, you can SSH into your lab server which might only be accessible from within the campus network.
-    ```bash
-    ssh your_username@your_lab_server_ip_or_hostname
-    ```
--   **Use VS Code Remote Development:** Tools like VS Code's Remote - SSH extension will now be able to connect to your lab server or other internal machines seamlessly through the established VPN tunnel.
+按提示输入本机 sudo 密码（如需要）、北大账号和密码，并完成服务端要求的验证。密码输入时通常不会显示字符，无需在脚本中保存密码，也无需预先手动连接一次。
 
-These are my personal usecases.
+保持终端运行，按 `Ctrl+C` 断开 VPN。脚本支持传入 OpenConnect 参数，例如指定账号：
 
-## Optional: Create a Global Alias
+```bash
+./pkuvpn.sh --user YOUR_PKU_ID
+```
 
-To run the script from any directory using a simple command like `pkuvpn`:
+连接成功后，可访问校内资源，例如：
 
-1.  **Identify your shell configuration file:**
-    -   For **zsh** (common on macOS): `~/.zshrc`
-    -   For **bash** (common on Linux): `~/.bashrc`
-2.  **Add the alias:**
-    Open your shell configuration file and add the following line, **replacing `/path/to/your/pkuvpn/repo` with the actual absolute path** to the directory where you cloned this repository:
-    ```bash
-    alias pkuvpn='/path/to/your/pkuvpn/repo/pkuvpn.sh'
-    ```
-3.  **Apply the changes:**
-    Run `source ~/.zshrc` (for zsh) or `source ~/.bashrc` (for bash).
+```bash
+ssh your_username@your_lab_server
+```
 
-Now you can simply type `pkuvpn` in your terminal from anywhere to start the VPN connection.
+VS Code Remote - SSH 可使用同一 SSH 地址。实际可访问范围取决于 VPN 下发的路由和账号权限。脚本不配置 Clash 或其他代理；若同时使用代理或 TUN 模式，需要自行配置路由与分流。
 
-## Appendix
+## 可选：快捷命令
 
--   [Official Introduction to PKU VPN](https://its.pku.edu.cn/service_1_vpn.jsp)
--   [Clients Installation for PKU VPN](https://its.pku.edu.cn/service_1_vpn_client.jsp)
--   [OpenConnect Documentation](https://www.infradead.org/openconnect/)
+将以下内容加入 `~/.zshrc` 或 `~/.bashrc`，替换为仓库的实际绝对路径：
 
-## License
+```bash
+alias pkuvpn='"/absolute/path/to/pkuvpn/pkuvpn.sh"'
+```
 
-MIT License
+重新打开终端，或运行 `source ~/.zshrc` / `source ~/.bashrc`，即可使用 `pkuvpn` 连接。
+
+## 参考
+
+- [北京大学 VPN 服务介绍](https://its.pku.edu.cn/service_1_vpn.jsp)
+- [北京大学 VPN 客户端安装说明](https://its.pku.edu.cn/service_1_vpn_client.jsp)
+- [OpenConnect 文档](https://www.infradead.org/openconnect/)
+
+## 许可证
+
+[MIT](LICENSE)
