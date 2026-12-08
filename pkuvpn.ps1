@@ -66,7 +66,7 @@ try {
 
     $LASTEXITCODE = 0
     & $executable @clientArguments
-    if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }
+    exit $LASTEXITCODE
 } catch {
     Write-Error $_ -ErrorAction Continue
     exit 1
