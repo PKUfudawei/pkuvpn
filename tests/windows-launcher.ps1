@@ -20,8 +20,13 @@ function Check-Launch {
     if ($LASTEXITCODE -ne $Code) { throw "${Name}: unexpected exit code $LASTEXITCODE; $output" }
     if ($null -ne $Expected) {
         $actual = @(Get-Content -LiteralPath $env:PKUVPN_TEST_OUTPUT)
-        if (($actual | ConvertTo-Json -Compress) -ne ($Expected | ConvertTo-Json -Compress)) {
-            throw "${Name}: unexpected arguments: $actual"
+        if ($actual.Count -ne $Expected.Count) {
+            throw "${Name}: expected $($Expected.Count) arguments, got $($actual.Count): $actual"
+        }
+        for ($index = 0; $index -lt $Expected.Count; $index++) {
+            if ($actual[$index] -cne $Expected[$index]) {
+                throw "${Name}: argument ${index}: expected '$($Expected[$index])', got '$($actual[$index])'"
+            }
         }
     } elseif (Test-Path -LiteralPath $env:PKUVPN_TEST_OUTPUT) {
         throw "${Name}: client should not have started"

@@ -4,13 +4,13 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Test Windows launcher with fake clients
         shell: powershell
         run: ./tests/windows-launcher.ps1
   shell:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: sh -n pkuvpn.sh
       - run: git diff --check
