@@ -12,7 +12,11 @@ $passed = 0
 function Check-Launch {
     param([string]$Name, [string[]]$Options, [int]$Code, [string[]]$Expected)
     Remove-Item -LiteralPath $env:PKUVPN_TEST_OUTPUT -ErrorAction SilentlyContinue
+    # Windows PowerShell treats captured native stderr as ErrorRecords.
+    # Expected launcher errors must be checked by exit code, not abort the test.
+    $ErrorActionPreference = 'Continue'
     $output = & $engine -NoProfile -ExecutionPolicy Bypass -File $launcher @Options 2>&1
+    $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -ne $Code) { throw "${Name}: unexpected exit code $LASTEXITCODE; $output" }
     if ($null -ne $Expected) {
         $actual = @(Get-Content -LiteralPath $env:PKUVPN_TEST_OUTPUT)
@@ -69,3 +73,5 @@ public class FakeVpnClient {
     $env:PKUVPN_TEST_OUTPUT = $originalOutput
     Remove-Item -LiteralPath $temporary -Recurse -Force -ErrorAction SilentlyContinue
 }
+
+exit 0
