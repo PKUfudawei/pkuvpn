@@ -1,0 +1,16 @@
+name: Launcher checks
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Windows launcher with fake clients
+        shell: powershell
+        run: ./tests/windows-launcher.ps1
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh -n pkuvpn.sh
+      - run: git diff --check
