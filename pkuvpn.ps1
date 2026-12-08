@@ -10,6 +10,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$executable = $null
 
 function Find-VpnClient([string]$Name) {
     $command = Get-Command "$Name.exe" -CommandType Application -ErrorAction SilentlyContinue |
@@ -63,6 +64,7 @@ try {
         Write-Host 'Connecting with OpenConnect CLI. Administrator privileges and VPN drivers may be required.'
     }
 
+    $LASTEXITCODE = 0
     & $executable @clientArguments
     if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }
 } catch {
